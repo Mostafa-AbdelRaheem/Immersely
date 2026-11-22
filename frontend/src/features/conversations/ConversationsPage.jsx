@@ -51,10 +51,10 @@ export default function ConversationsPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [state.messages.length, state.status])
 
-  async function runTurn(scenarioId, history) {
+  async function runTurn(source, history) {
     const id = ++requestId.current
     try {
-      const result = await sendTurn(scenarioId, history, level)
+      const result = await sendTurn(source, history, level)
       if (id !== requestId.current) return false // a newer request replaced this one
       dispatch({
         type: 'TURN_RECEIVED',
@@ -71,11 +71,11 @@ export default function ConversationsPage() {
   }
 
   function handlePick(s) {
-    setScenario(s)
+    setScenario({ ...s, source: { scenarioId: s.id } })
     setDraft('')
     dispatch({ type: 'RESET' })
     dispatch({ type: 'OPENING_STARTED' })
-    runTurn(s.id, [])
+    runTurn({ scenarioId: s.id }, [])
   }
 
   function handleBack() {
@@ -91,13 +91,13 @@ export default function ConversationsPage() {
     // The reducer has not applied SEND_STARTED yet, so append the new message by hand.
     const history = [...toHistory(state.messages), { role: 'user', text }]
     dispatch({ type: 'SEND_STARTED', text })
-    const ok = await runTurn(scenario.id, history)
+    const ok = await runTurn(scenario.source, history)
     if (ok) setDraft('')
   }
 
   function handleRetryOpening() {
     dispatch({ type: 'OPENING_STARTED' })
-    runTurn(scenario.id, [])
+    runTurn(scenario.source, [])
   }
 
   function handleKeyDown(e) {
