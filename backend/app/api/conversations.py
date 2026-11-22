@@ -40,7 +40,12 @@ async def turn(
     history = [(m.role, m.text) for m in body.history]
     try:
         result = await run_turn(
-            db, current_user.id, body.scenario_id, history, level=body.level
+            db,
+            current_user.id,
+            body.scenario_id,
+            history,
+            level=body.level,
+            custom=body.custom.model_dump() if body.custom else None,
         )
     except UnknownScenarioError:
         raise HTTPException(
