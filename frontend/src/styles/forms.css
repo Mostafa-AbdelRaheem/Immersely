@@ -47,6 +47,19 @@
   font-size: 0.9rem;
 }
 
+/* Option group: a fieldset of radios (with a legend) or a label plus input.
+   Shared by the session start panel and the custom conversation form. */
+.option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option-group legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; }
+
 /* Field hint and per-field error (used with .form-field). */
 .form-hint {
   color: var(--color-text-muted);
