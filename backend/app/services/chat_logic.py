@@ -4,6 +4,7 @@
 Input guards protect us from the client (ChatInputError); output guards
 protect us from the model (ChatOutputError).
 """
+from app.core.scenarios import Scenario
 from app.schemas.chat_correction import ChatCorrectionJudgment
 from app.schemas.correction import GrammarVerdict
 from typing import TypeVar
@@ -15,6 +16,12 @@ VALID_ROLES = ("user", "partner")
 # Saved sentences shorter than this (in words) are too generic to count as
 # "copied verbatim" (e.g. "Ja, gerne." appears naturally in many replies).
 MIN_WORDS_FOR_LEAK_CHECK = 4
+
+# Custom conversations: what a missing role falls back to. This is wording,
+# not a tunable number, so it is a constant and not a Setting.
+DEFAULT_CUSTOM_PARTNER_ROLE = "a friendly German speaker who fits the situation"
+DEFAULT_CUSTOM_USER_ROLE = "the learner"
+VALID_FORMALITY = ("du", "Sie")
 
 
 class ChatInputError(Exception):
@@ -52,6 +59,55 @@ def validate_history(
             raise ChatInputError(f"A message is longer than {max_chars} characters.")
         cleaned.append((role, clean))
     return cleaned
+
+
+def _clean_field(text: str) -> str:
+    """Strip angle brackets, then collapse all whitespace (newlines too)."""
+    return " ".join(sanitize_text(text).split())
+
+
+def _clean_role(raw: str | None, default: str, max_chars: int) -> str:
+    clean = _clean_field(raw) if raw else ""
+    if not clean:
+        return default
+    if len(clean) > max_chars:
+        raise ChatInputError(f"A role is longer than {max_chars} characters.")
+    return clean
+
+
+def build_custom_scenario(
+    situation: str,
+    formality: str,
+    max_situation_chars: int,
+    max_role_chars: int,
+    partner_role: str | None = None,
+    user_role: str | None = None,
+) -> Scenario:
+    """Turn a learner's own description into a Scenario, or raise ChatInputError.
+
+    Every text field is user-supplied, so each one is cleaned before it can
+    reach the prompt. A missing or blank role falls back to a generic one.
+    """
+    clean_situation = _clean_field(situation)
+    if not clean_situation:
+        raise ChatInputError("The situation is empty.")
+    if len(clean_situation) > max_situation_chars:
+        raise ChatInputError(
+            f"The situation is longer than {max_situation_chars} characters."
+        )
+    if formality not in VALID_FORMALITY:
+        raise ChatInputError("Formality must be du or Sie.")
+
+    return Scenario(
+        id="custom",
+        title="Custom conversation",
+        partner_role=_clean_role(
+            partner_role, DEFAULT_CUSTOM_PARTNER_ROLE, max_role_chars
+        ),
+        user_role=_clean_role(user_role, DEFAULT_CUSTOM_USER_ROLE, max_role_chars),
+        situation=clean_situation,
+        formality=formality,
+    )
 
 
 def normalize_chat_correction(
