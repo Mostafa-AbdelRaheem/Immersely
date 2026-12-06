@@ -17,6 +17,7 @@
    so they share this look without a .form-field wrapper. The topic filter
    select shares it too. */
 .form-field input,
+.form-field textarea,
 .import-row-fields input,
 .filter-bar select {
   padding: 0.65rem 0.8rem;
@@ -26,10 +27,13 @@
 }
 
 .form-field input:focus,
+.form-field textarea:focus,
 .import-row-fields input:focus {
   outline: none;
   border-color: var(--color-accent-text);
 }
+
+.form-field textarea { resize: vertical; }
 
 .form-error {
   color: var(--color-danger);

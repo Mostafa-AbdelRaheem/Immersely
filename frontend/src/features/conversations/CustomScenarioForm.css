@@ -1,0 +1,11 @@
+/* src/features/conversations/CustomScenarioForm.css
+   Layout only: the field, hint, counter and radio looks come from forms.css. */
+.custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 32rem;
+  margin-top: 1.25rem;
+}
+
+.custom-form-title { margin: 0; font-size: 1.1rem; }
