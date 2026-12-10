@@ -1,7 +1,16 @@
 # tests/test_eval_log.py
 import json
+import subprocess
 
-from scripts.eval_log import append_record, prompt_hash
+from scripts.eval_log import append_record, git_state, prompt_hash
+
+
+def _git(cwd, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+         "-c", "commit.gpgsign=false", *args],
+        cwd=cwd, check=True, capture_output=True,
+    )
 
 
 def test_prompt_hash_is_stable_for_the_same_messages():
@@ -26,3 +35,17 @@ def test_append_record_creates_the_folder_and_keeps_earlier_lines(tmp_path):
         "Tschüss!",
         "Bis bald!",
     ]
+
+
+def test_git_state_reports_the_commit_and_uncommitted_changes(tmp_path):
+    _git(tmp_path, "init")
+    (tmp_path / "prompt.txt").write_text("v1")
+    _git(tmp_path, "add", "prompt.txt")
+    _git(tmp_path, "commit", "-m", "first")
+
+    commit, dirty = git_state(tmp_path)
+    assert len(commit) >= 7
+    assert dirty is False
+
+    (tmp_path / "prompt.txt").write_text("v2")
+    assert git_state(tmp_path) == (commit, True)
