@@ -5,6 +5,7 @@ import { useOutletContext } from 'react-router-dom'
 import { listScenarios, sendTurn } from '../../api/conversations'
 import ChatMessage from './ChatMessage'
 import ChipRow from './ChipRow'
+import CustomScenarioForm from './CustomScenarioForm'
 import { chatReducer, initialState, toHistory } from './chatReducer'
 import './ConversationsPage.css'
 
@@ -25,6 +26,7 @@ export default function ConversationsPage() {
   const [scenarios, setScenarios] = useState([])
   const [scenariosError, setScenariosError] = useState(null)
   const [scenario, setScenario] = useState(null)
+  const [showCustomForm, setShowCustomForm] = useState(false)
   const [level, setLevel] = useState(DEFAULT_LEVEL) // fixed once a conversation starts
   const [state, dispatch] = useReducer(chatReducer, initialState)
   const [draft, setDraft] = useState('')
@@ -78,6 +80,15 @@ export default function ConversationsPage() {
     runTurn({ scenarioId: s.id }, [])
   }
 
+  function handleStartCustom(source) {
+    setScenario({ title: 'Custom conversation', source })
+    setShowCustomForm(false)
+    setDraft('')
+    dispatch({ type: 'RESET' })
+    dispatch({ type: 'OPENING_STARTED' })
+    runTurn(source, [])
+  }
+
   function handleBack() {
     requestId.current += 1 // ignore any reply still on its way
     setScenario(null)
@@ -129,15 +140,27 @@ export default function ConversationsPage() {
             ))}
           </select>
         </div>
-        <ul className="scenario-list">
-          {scenarios.map((s) => (
-            <li key={s.id}>
-              <button type="button" className="scenario-card" onClick={() => handlePick(s)}>
-                {s.title}
+        {showCustomForm ? (
+          <CustomScenarioForm
+            onStart={handleStartCustom}
+            onCancel={() => setShowCustomForm(false)}
+          />
+        ) : (
+          <ul className="scenario-list">
+            {scenarios.map((s) => (
+              <li key={s.id}>
+                <button type="button" className="scenario-card" onClick={() => handlePick(s)}>
+                  {s.title}
+                </button>
+              </li>
+            ))}
+            <li>
+              <button type="button" className="scenario-card" onClick={() => setShowCustomForm(true)}>
+                Describe your own
               </button>
             </li>
-          ))}
-        </ul>
+          </ul>
+        )}
       </div>
     )
   }
