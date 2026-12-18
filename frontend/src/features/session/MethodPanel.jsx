@@ -34,7 +34,7 @@ export default function MethodPanel({ topic, dueCount, isStarting, onStart }) {
         {nothingDue ? 'Nothing due right now.' : `${dueCount} due`}
       </p>
 
-      <fieldset className="method-panel-group" disabled={isStarting}>
+      <fieldset className="option-group" disabled={isStarting}>
         <legend>Method</legend>
         <label>
           <input
@@ -69,7 +69,7 @@ export default function MethodPanel({ topic, dueCount, isStarting, onStart }) {
 
       {method === 'flip' && (
         <>
-          <fieldset className="method-panel-group" disabled={isStarting}>
+          <fieldset className="option-group" disabled={isStarting}>
             <legend>Direction</legend>
             <label>
               <input
@@ -91,7 +91,7 @@ export default function MethodPanel({ topic, dueCount, isStarting, onStart }) {
             </label>
           </fieldset>
 
-          <div className="method-panel-group">
+          <div className="option-group">
             <label htmlFor="flip-limit">Number of cards (1–{dueCount})</label>
             <div className="method-panel-limit">
               <input

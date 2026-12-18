@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     chat_max_history_messages: int = 20
     chat_max_message_chars: int = 500
 
+    # Custom conversations: caps on the learner-written setup text. The floor
+    # of 1 stops a 0 from rejecting every request without a clear error.
+    custom_situation_max_chars: int = Field(default=300, ge=1)
+    custom_role_max_chars: int = Field(default=100, ge=1)
+
     # Bulk sentence import (N5c). Rows per file and bytes per upload are
     # capped before any parsing or LLM call. Tagging runs in sequential
     # chunks of bulk_tag_chunk_size sentences per LLM request.

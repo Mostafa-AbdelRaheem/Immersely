@@ -22,6 +22,7 @@ from app.schemas.chat_correction import ChatCorrectionJudgment
 from app.services.chat_logic import (
     ChatInputError,
     ChatOutputError,
+    build_custom_scenario,
     check_partner_reply,
     normalize_chat_correction,
     select_within_cutoff,
@@ -67,13 +68,24 @@ def _last_partner_line(history: list[tuple[str, str]]) -> str | None:
 async def run_turn(
     db: AsyncSession,
     user_id: uuid.UUID,
-    scenario_id: str,
+    scenario_id: str | None,
     raw_history: list[tuple[str, str]],
     level: Level = DEFAULT_LEVEL,
+    custom: dict[str, str | None] | None = None,
 ) -> TurnResult:
-    scenario = SCENARIOS_BY_ID.get(scenario_id)
-    if scenario is None:
-        raise UnknownScenarioError(scenario_id)
+    if custom is not None:
+        scenario = build_custom_scenario(
+            custom["situation"],
+            custom["formality"],
+            settings.custom_situation_max_chars,
+            settings.custom_role_max_chars,
+            partner_role=custom.get("partner_role"),
+            user_role=custom.get("user_role"),
+        )
+    else:
+        scenario = SCENARIOS_BY_ID.get(scenario_id)
+        if scenario is None:
+            raise UnknownScenarioError(scenario_id)
 
     # An empty history is the opening turn; otherwise validate what the client sent.
     if raw_history:
